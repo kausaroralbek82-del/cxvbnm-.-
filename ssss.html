@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Avatar</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 30px; background:#0b0a2a; color:#fff; }
+
+    .dropzone{
+      width: 360px;
+      height: 120px;
+      border: 2px dashed rgba(255,255,255,.25);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      background: rgba(255,255,255,.06);
+      transition: .15s ease;
+      user-select: none;
+    }
+    .dropzone.dragover{
+      border-color: rgba(255,255,255,.6);
+      background: rgba(255,255,255,.10);
+      transform: scale(1.01);
+    }
+    .hint { font-size: 12px; opacity: .7; margin-top: 10px; }
+    .error { margin-top: 10px; color: #ffb4b4; font-size: 13px; }
+    .preview{
+      margin-top: 14px;
+      width: 72px; height: 72px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.2);
+      display:none;
+    }
+    .preview img{ width:100%; height:100%; object-fit: cover; display:block; }
+  </style>
+</head>
+<body>
+
+  <h3 style="margin:0 0 12px;">Upload Avatar</h3>
+
+  <!-- hidden input -->
+  <input id="fileInput" type="file" accept="image/png,image/jpeg" hidden />
+
+  <!-- dropzone -->
+  <div id="dropzone" class="dropzone">
+    <span style="font-size:14px;opacity:.9;">Drag and drop or click to upload</span>
+  </div>
+
+  <div class="hint">Upload your photo (JPG or PNG, max size: 500KB).</div>
+  <div id="error" class="error" style="display:none;"></div>
+
+  <div class="preview" id="preview">
+    <img id="previewImg" alt="avatar preview" />
+  </div>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const errorEl = document.getElementById("error");
+    const preview = document.getElementById("preview");
+    const previewImg = document.getElementById("previewImg");
+
+    const MAX_BYTES = 500 * 1024; // 500KB
+    const ALLOWED = ["image/jpeg", "image/png"];
+
+    function showError(msg){
+      errorEl.textContent = msg;
+      errorEl.style.display = "block";
+    }
+    function clearError(){
+      errorEl.style.display = "none";
+      errorEl.textContent = "";
+    }
+
+    function handleFile(file){
+      clearError();
+
+      if (!file) return;
+
+      if (!ALLOWED.includes(file.type)){
+        showError("Тек JPG немесе PNG файл жүктеуге болады.");
+        return;
+      }
+      if (file.size > MAX_BYTES){
+        showError("Файл тым үлкен. 500KB-тан аспасын.");
+        return;
+      }
+
+      // preview
+      const url = URL.createObjectURL(file);
+      previewImg.src = url;
+      preview.style.display = "block";
+
+      // Мына жерде серверге жіберу керек болса:
+      // const formData = new FormData();
+      // formData.append("avatar", file);
+      // fetch("/upload", { method: "POST", body: formData });
+    }
+
+    // click opens file picker
+    dropzone.addEventListener("click", () => fileInput.click());
+
+    // when selected from picker
+    fileInput.addEventListener("change", (e) => {
+      handleFile(e.target.files[0]);
+    });
+
+    // drag events
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      const file = e.dataTransfer.files?.[0];
+      handleFile(file);
+    });
+  </script>
+</body>
+</html>
+<input type="file" id="file" accept="image/png,image/jpeg">
+
+<script>
+  const file = document.getElementById("file");
+
+  file.addEventListener("change", (e) => {
+    const selected = e.target.files[0];
+    console.log(selected);
+  });
+</script>
